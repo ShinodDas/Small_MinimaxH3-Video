@@ -1,0 +1,22 @@
+{
+  "endpoint_id": "9pinqx1fddn69f",
+  "comfyui": {"url": "https://github.com/Comfy-Org/ComfyUI", "commit": "7eab59be245c66aeed421b7999020c748e44399a"},
+  "custom_nodes": [
+    {"url": "https://github.com/jtydhr88/ComfyUI-Workflow-Encrypt", "commit": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"},
+    {"url": "https://github.com/rgthree/rgthree-comfy", "commit": "274be266c91a00b99123230ba6b7cba210e48fd5"},
+    {"url": "https://gitlab.com/pixaroma/comfyui-pixaroma.git", "commit": "c803dcd3a391753b438d99176c0c16272e459f44"},
+    {"url": "https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes", "commit": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"},
+    {"url": "https://github.com/Jonseed/ComfyUI-Detail-Daemon", "commit": "3394e44afea04ed0188fb37b21f0d9952469766b"},
+    {"url": "https://github.com/kijai/ComfyUI-KJNodes", "commit": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db"}
+  ],
+  "pip": [],
+  "models": [
+    {"name": "Qwen-Image-2.1-INT8-ConvRot.safetensors", "directory": "diffusion_models", "url": "https://huggingface.co/unsloth/Qwen-Image-2.1-FP8/resolve/main/Qwen-Image-2.1-INT8-ConvRot.safetensors?download=true"},
+    {"name": "qwen3vl_8b_int8_convrot.safetensors", "directory": "text_encoders", "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true"},
+    {"name": "qwen_image_2.1_vae_bf16.safetensors", "directory": "vae", "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true"},
+    {"name": "flux2-vae.safetensors", "directory": "vae", "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"},
+    {"name": "qwen3vl_4b_int8_convrot.safetensors", "directory": "text_encoders", "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors?download=true"},
+    {"name": "flux3-image-klein-int8-convrot.safetensors", "directory": "diffusion_models", "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors?download=true"}
+  ],
+  "comfy_args": ""
+}
