@@ -14,10 +14,6 @@ RUN curl -fsSL --retry 5 --create-dirs -o text_encoders/qwen3vl_32b_minimax_h3_n
 RUN curl -fsSL --retry 5 --create-dirs -o vae/minimax_h3_video_vae_int8_convrot.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
 RUN curl -fsSL --retry 5 --create-dirs -o vae/minimax_h3_audio_vae_fp32.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
 RUN curl -fsSL --retry 5 --create-dirs -o loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors
-RUN curl -fsSL --retry 5 --create-dirs -o diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors
-RUN curl -fsSL --retry 5 --create-dirs -o vae/relayvsr_flash_vae_x2_fp32.safetensors https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x2_fp32.safetensors
-RUN curl -fsSL --retry 5 --create-dirs -o diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
-RUN curl -fsSL --retry 5 --create-dirs -o vae/minimax_h3_video_vae_fp16.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors
 
 WORKDIR /comfyui
 RUN pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130
@@ -27,18 +23,8 @@ COPY worker/requirements.txt /tmp/worker-requirements.txt
 RUN pip install -r /tmp/worker-requirements.txt
 
 # Custom nodes, one layer each.
-RUN git init -q custom_nodes/ComfyUI-Workflow-Encrypt && git -C custom_nodes/ComfyUI-Workflow-Encrypt fetch -q --depth 1 https://github.com/jtydhr88/ComfyUI-Workflow-Encrypt 5ec45fdac73d8bd6d732af76bbe81c94413b3e36 && git -C custom_nodes/ComfyUI-Workflow-Encrypt checkout -q FETCH_HEAD \
- && if [ -f custom_nodes/ComfyUI-Workflow-Encrypt/requirements.txt ]; then pip install -r custom_nodes/ComfyUI-Workflow-Encrypt/requirements.txt; fi
 RUN git init -q custom_nodes/ComfyUI-Pixaroma && git -C custom_nodes/ComfyUI-Pixaroma fetch -q --depth 1 https://github.com/pixaroma/ComfyUI-Pixaroma c803dcd3a391753b438d99176c0c16272e459f44 && git -C custom_nodes/ComfyUI-Pixaroma checkout -q FETCH_HEAD \
  && if [ -f custom_nodes/ComfyUI-Pixaroma/requirements.txt ]; then pip install -r custom_nodes/ComfyUI-Pixaroma/requirements.txt; fi
-RUN git init -q custom_nodes/rgthree-comfy && git -C custom_nodes/rgthree-comfy fetch -q --depth 1 https://github.com/rgthree/rgthree-comfy 274be266c91a00b99123230ba6b7cba210e48fd5 && git -C custom_nodes/rgthree-comfy checkout -q FETCH_HEAD \
- && if [ -f custom_nodes/rgthree-comfy/requirements.txt ]; then pip install -r custom_nodes/rgthree-comfy/requirements.txt; fi
-RUN git init -q custom_nodes/ComfyUI_Comfyroll_CustomNodes && git -C custom_nodes/ComfyUI_Comfyroll_CustomNodes fetch -q --depth 1 https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes d78b780ae43fcf8c6b7c6505e6ffb4584281ceca && git -C custom_nodes/ComfyUI_Comfyroll_CustomNodes checkout -q FETCH_HEAD \
- && if [ -f custom_nodes/ComfyUI_Comfyroll_CustomNodes/requirements.txt ]; then pip install -r custom_nodes/ComfyUI_Comfyroll_CustomNodes/requirements.txt; fi
-RUN git init -q custom_nodes/ComfyUI-Detail-Daemon && git -C custom_nodes/ComfyUI-Detail-Daemon fetch -q --depth 1 https://github.com/Jonseed/ComfyUI-Detail-Daemon 3394e44afea04ed0188fb37b21f0d9952469766b && git -C custom_nodes/ComfyUI-Detail-Daemon checkout -q FETCH_HEAD \
- && if [ -f custom_nodes/ComfyUI-Detail-Daemon/requirements.txt ]; then pip install -r custom_nodes/ComfyUI-Detail-Daemon/requirements.txt; fi
-RUN git init -q custom_nodes/ComfyUI-KJNodes && git -C custom_nodes/ComfyUI-KJNodes fetch -q --depth 1 https://github.com/kijai/ComfyUI-KJNodes 01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db && git -C custom_nodes/ComfyUI-KJNodes checkout -q FETCH_HEAD \
- && if [ -f custom_nodes/ComfyUI-KJNodes/requirements.txt ]; then pip install -r custom_nodes/ComfyUI-KJNodes/requirements.txt; fi
 
 # Worker code last: editing it only rebuilds this layer.
 COPY worker /worker
