@@ -26,6 +26,9 @@ from .validate import runtime_entries, validate_cloud_prompt
 RUNPOD_API = "https://api.runpod.ai/v2"
 POLL_SECONDS = 1.0
 URL_EXPIRY = 86400
+# Per-request execution timeout (ms). Sent as policy.executionTimeout on every job so it overrides the endpoint's
+# own timeout (minimax's is 8 minutes, shorter than a 2K MiniMax video job). RunPod allows up to 7 days.
+EXECUTION_TIMEOUT_MS = 60 * 60 * 1000  # 1 hour, the value README.md recommends for the endpoint setting
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED", "TIMED_OUT"}
 BUCKET_PREFIXES = ("inputs/", "outputs/")  # everything this plugin and its worker write to the bucket
 END_EVENTS = {"execution_success", "execution_error", "execution_interrupted"}
@@ -104,7 +107,9 @@ class CloudRun:
                 relative = os.path.relpath(path, input_dir).replace(os.sep, "/")
                 if self.s3 is None:
                     with open(path, "rb") as f:
-                        inputs[value] = {"path": relative, "data": base64.b64encode(f.read()).decode()}
+                        raw = f.read()
+                    logging.info(f"Cloud Run: input {relative} is {len(raw) / 1e6:.2f} MB ({len(raw) * 4 / 3 / 1e6:.2f} MB as base64)")
+                    inputs[value] = {"path": relative, "data": base64.b64encode(raw).decode()}
                     continue
                 key = f"inputs/{file_digest(path)}{os.path.splitext(path)[1]}"
                 try:
@@ -215,8 +220,20 @@ class CloudRun:
         try:
             job_input["inputs"] = await asyncio.to_thread(self.job_inputs, prompt) + list(extra_inputs)
             # No local size limit: RunPod decides what it accepts (10 MB per job at the time of writing).
-            body = json.dumps({"input": job_input})
+            body = json.dumps({"input": job_input, "policy": {"executionTimeout": EXECUTION_TIMEOUT_MS}})
             size = f" The request was {len(body) / 1e6:.1f} MB."
+            parts = {
+                "prompt": len(json.dumps(job_input.get("prompt", {}))),
+                "extra_data": len(json.dumps(job_input.get("extra_data", {}))),
+                "inputs": len(json.dumps(job_input.get("inputs", []))),
+                "runtime": len(json.dumps(job_input.get("runtime", {}))),
+            }
+            logging.info(
+                f"Cloud Run: posting prompt {prompt_id} to endpoint {name} ({endpoint_id}): body {len(body) / 1e6:.2f} MB "
+                f"[prompt {parts['prompt'] / 1e6:.2f}, extra_data {parts['extra_data'] / 1e6:.2f}, "
+                f"inputs {parts['inputs'] / 1e6:.2f}, runtime {parts['runtime'] / 1e6:.2f}] MB, "
+                f"{len(job_input.get('inputs') or [])} input file(s)"
+            )
             async with aiohttp.ClientSession(headers=self.headers) as session:
                 async with session.post(f"{RUNPOD_API}/{endpoint_id}/run", data=body, headers={"Content-Type": "application/json"}) as r:
                     if r.status == 413:
@@ -224,7 +241,7 @@ class CloudRun:
                         raise BackendError(cloud_error("RunPod refused the job as too large", f"{size.strip()} {hint}"), status=413)
                     if not r.ok:
                         reason = (await r.text()).strip()[:500] or r.reason
-                        logging.warning(f"Cloud Run: RunPod refused the job with {r.status}: {reason}")
+                        logging.warning(f"Cloud Run: RunPod refused the job with {r.status} on endpoint {name}: {reason}")
                         raise BackendError(cloud_error(f"RunPod refused the job ({r.status})", f"{reason}{size}"), status=502)
                     job_id = (await r.json())["id"]
         except (aiohttp.ClientError, botocore.exceptions.BotoCoreError, botocore.exceptions.ClientError) as e:
