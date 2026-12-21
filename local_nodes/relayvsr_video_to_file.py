@@ -60,11 +60,18 @@ def _trim_system_ram():
             if hasattr(libc, "malloc_trim"):
                 libc.malloc_trim(0)
         elif sys.platform == "win32":
-            kernel32 = ctypes.windll.kernel32
+            from ctypes import wintypes
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            kernel32.SetProcessWorkingSetSize.argtypes = [wintypes.HANDLE, ctypes.c_size_t, ctypes.c_size_t]
+            kernel32.SetProcessWorkingSetSize.restype = wintypes.BOOL
             handle = kernel32.GetCurrentProcess()
             try:
-                psapi = ctypes.windll.psapi
-                psapi.EmptyWorkingSet(handle)
+                psapi = ctypes.WinDLL("psapi", use_last_error=True)
+                psapi.EmptyWorkingSet.argtypes = [wintypes.HANDLE]
+                psapi.EmptyWorkingSet.restype = wintypes.BOOL
+                if not psapi.EmptyWorkingSet(handle):
+                    kernel32.SetProcessWorkingSetSize(handle, ctypes.c_size_t(-1), ctypes.c_size_t(-1))
             except Exception:
                 kernel32.SetProcessWorkingSetSize(handle, ctypes.c_size_t(-1), ctypes.c_size_t(-1))
     except Exception as exc:
