@@ -2,15 +2,19 @@
   "endpoint_id": "yjwai7ty32j1gy",
   "comfyui": {"url": "https://github.com/Comfy-Org/ComfyUI", "commit": "7eab59be245c66aeed421b7999020c748e44399a"},
   "custom_nodes": [
-    {"url": "https://github.com/pixaroma/ComfyUI-Pixaroma", "commit": "c803dcd3a391753b438d99176c0c16272e459f44"}
+    {"url": "https://github.com/pixaroma/ComfyUI-Pixaroma", "commit": "c803dcd3a391753b438d99176c0c16272e459f44"},
+    {"url": "https://github.com/ahmadrazah2/comfyui-relayvsr-stream", "commit": "3cfd2ffb5a7d7bde153ac729d23a14db5d59c8ba", "runtime": true}
   ],
+  "local_nodes": ["relayvsr_video_to_file.py"],
   "pip": [],
   "models": [
     {"name": "minimax_h3_ref2va_pruned_w6a8 (1).safetensors", "directory": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors"},
     {"name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "directory": "text_encoders", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"},
     {"name": "minimax_h3_video_vae_int8_convrot.safetensors", "directory": "vae", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors"},
     {"name": "minimax_h3_audio_vae_fp32.safetensors", "directory": "vae", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"},
-    {"name": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", "directory": "loras", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"}
+    {"name": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", "directory": "loras", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"},
+    {"name": "relayvsr_x2_lightx2v_int8_convrot.safetensors", "directory": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors", "runtime": true},
+    {"name": "relayvsr_flash_vae_x2_fp32.safetensors", "directory": "vae", "url": "https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x2_fp32.safetensors", "runtime": true}
   ],
   "comfy_args": ""
 }

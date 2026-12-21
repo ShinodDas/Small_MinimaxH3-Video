@@ -26,6 +26,9 @@ RUN pip install -r /tmp/worker-requirements.txt
 RUN git init -q custom_nodes/ComfyUI-Pixaroma && git -C custom_nodes/ComfyUI-Pixaroma fetch -q --depth 1 https://github.com/pixaroma/ComfyUI-Pixaroma c803dcd3a391753b438d99176c0c16272e459f44 && git -C custom_nodes/ComfyUI-Pixaroma checkout -q FETCH_HEAD \
  && if [ -f custom_nodes/ComfyUI-Pixaroma/requirements.txt ]; then pip install -r custom_nodes/ComfyUI-Pixaroma/requirements.txt; fi
 
+# Node packs copied from the local custom_nodes folder.
+COPY ["local_nodes/relayvsr_video_to_file.py", "/comfyui/custom_nodes/relayvsr_video_to_file.py"]
+
 # Worker code last: editing it only rebuilds this layer.
 COPY worker /worker
 COPY worker/cloud_nodes /comfyui/custom_nodes/distributed_nodes
