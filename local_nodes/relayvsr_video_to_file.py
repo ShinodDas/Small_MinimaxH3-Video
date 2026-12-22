@@ -170,11 +170,57 @@ class FreeRamAndVram:
         return (value,)
 
 
+class RelayVSRStreamSave50Pct:
+    """Wrapper around RelayVSRStreamSave that defaults to +50% (1.5x) of the input video's dimensions."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "vae": ("VAE",),
+                "samples": ("LATENT",),
+                "path": ("STRING", {"forceInput": True, "tooltip": "the keyframes node's path output"}),
+                "frame_count": ("INT", {"forceInput": True, "tooltip": "the keyframes node's frames output"}),
+                "detail": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "size": (["1.5x (+50%)", "fit 4K", "model size", "custom"], {"tooltip": "1.5x (+50%): always upscale input video by 50% (even dims). fit 4K / model size / custom match RelayVSRStreamSave."}),
+                "width": ("INT", {"default": 3840, "min": 16, "max": 16384, "tooltip": "used only with size = custom"}),
+                "height": ("INT", {"default": 2160, "min": 16, "max": 16384}),
+                "crf": ("INT", {"default": 17, "min": 0, "max": 51}),
+                "filename_prefix": ("STRING", {"default": "upscale/relayvsr"}),
+            }
+        }
+
+    RETURN_TYPES = ()
+    OUTPUT_NODE = True
+    FUNCTION = "run"
+    CATEGORY = "video/upscale"
+
+    def run(self, vae, samples, path, frame_count, detail, size, width, height, crf, filename_prefix):
+        import nodes as comfy_nodes
+
+        save_cls = comfy_nodes.NODE_CLASS_MAPPINGS.get("RelayVSRStreamSave")
+        if save_cls is None:
+            raise RuntimeError("RelayVSRStreamSave not loaded (requires comfyui-relayvsr-stream).")
+        if size == "1.5x (+50%)":
+            mod = sys.modules.get(save_cls.__module__)
+            if mod is None or not hasattr(mod, "_probe"):
+                raise RuntimeError("Could not locate RelayVSRStreamSave._probe helper.")
+            source = mod._video_file(path) if hasattr(mod, "_video_file") else path
+            orig_w, orig_h, _ = mod._probe(source)
+            out_w = max(2, round(orig_w * 1.5) // 2 * 2)
+            out_h = max(2, round(orig_h * 1.5) // 2 * 2)
+            logging.info(f"RelayVSRStreamSave50Pct: {orig_w}x{orig_h} -> {out_w}x{out_h} (+50%)")
+            size, width, height = "custom", out_w, out_h
+        return save_cls().run(vae, samples, path, frame_count, detail, size, width, height, crf, filename_prefix)
+
+
 NODE_CLASS_MAPPINGS = {
     "VideoToFileForStream": VideoToFileForStream,
     "FreeRamAndVram": FreeRamAndVram,
+    "RelayVSRStreamSave50Pct": RelayVSRStreamSave50Pct,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "VideoToFileForStream": "Video to File (RelayVSR Stream)",
     "FreeRamAndVram": "Free RAM + VRAM",
+    "RelayVSRStreamSave50Pct": "RelayVSR Decode + Save (+50%)",
 }
