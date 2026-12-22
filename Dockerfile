@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git curl ffmpeg
 
 # Models, one layer each.
 WORKDIR /comfyui/models
-RUN curl -fsSL --retry 5 --create-dirs -o 'diffusion_models/minimax_h3_ref2va_pruned_w6a8 (1).safetensors' https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors
+RUN curl -fsSL --retry 5 --create-dirs -o diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors
 RUN curl -fsSL --retry 5 --create-dirs -o text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
 RUN curl -fsSL --retry 5 --create-dirs -o vae/minimax_h3_video_vae_int8_convrot.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
 RUN curl -fsSL --retry 5 --create-dirs -o vae/minimax_h3_audio_vae_fp32.safetensors https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
